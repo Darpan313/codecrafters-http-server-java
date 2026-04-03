@@ -50,11 +50,19 @@ public class HttpResponse {
             this.headers.put(name, value);
             return this;
         }
+
         public Builder body(String text){
             this.body = text.getBytes(StandardCharsets.UTF_8);
             this.headers.put("Content-Length", String.valueOf(this.body.length));
             return this;
         }
+
+        public Builder body(byte[] bytes){
+            this.body = bytes;
+            this.headers.put("Content-Length", String.valueOf(this.body.length));
+            return this;
+        }
+
         public HttpResponse build(){
             return new HttpResponse(statusCode, reasonPhrase, headers, body);
         }

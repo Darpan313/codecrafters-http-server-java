@@ -1,9 +1,18 @@
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Optional;
 
 public static void main(String[] args) {
-    System.out.println("Logs from your program will appear here!");
-
+    String directory = "";
+    for(int i=0; i<args.length; i++){
+        if(args[i].equals("--directory")){
+            if(i<args.length-1){
+                directory = args[i+1];
+            }
+        }
+    }
     try {
         Router router = new Router();
         router.get("/", _ -> HttpResponse.ok().build());
@@ -20,6 +29,20 @@ public static void main(String[] args) {
                     .header("Content-Type", "text/plain")
                     .body(str)
                     .build();
+        });
+        String dir = directory;
+        router.getPrefix("/files/", request -> {
+            String fileName = request.getPath().substring("/files/".length());
+            Path path = Paths.get(dir, fileName);
+            if(Files.exists(path)){
+                return HttpResponse.ok()
+                        .header("Content-Type", "application/octet-stream")
+                        .body(Files.readAllBytes(path))
+                        .build();
+            }
+            else {
+                return HttpResponse.notFound().build();
+            }
         });
         new HttpServer(4221, router).start();
     } catch (IOException e) {
