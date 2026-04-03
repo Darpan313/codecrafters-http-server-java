@@ -1,7 +1,4 @@
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -22,6 +19,32 @@ public class HttpRequest {
         this.body = body;
     }
 
+    public static HttpRequest parse(InputStream in) throws IOException {
+        BufferedReader buf = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+        String requestLine = buf.readLine();
+        if (requestLine == null) {
+            throw new EOFException();
+        }
+        String[] parts = requestLine.split(" ");
+        // parts[0] = method, parts[1] = path, parts[2] = httpVersion
+
+        Map<String, String> headers = new LinkedHashMap<>();
+        String line;
+        while (!(line = buf.readLine()).isEmpty()) {
+            String[] header = line.split(": ", 2);
+            headers.put(header[0].toLowerCase(), header[1]);
+        }
+        String body = "";
+        String contentLength = headers.get("content-length");
+        if (contentLength != null && !contentLength.isEmpty()) {
+            int length = Integer.parseInt(contentLength);
+            char[] bodyChars = new char[length];
+            buf.read(bodyChars, 0, length);
+            body = new String(bodyChars);
+        }
+        return new HttpRequest(parts[0], parts[1], parts[2], headers, body);
+    }
+
     public String getPath() {
         return path;
     }
@@ -40,29 +63,6 @@ public class HttpRequest {
 
     public String getBody() {
         return body;
-    }
-
-    public static HttpRequest parse(InputStream in) throws IOException {
-        BufferedReader buf = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-        String requestLine = buf.readLine();
-        String[] parts = requestLine.split(" ");
-        // parts[0] = method, parts[1] = path, parts[2] = httpVersion
-
-        Map<String, String> headers = new LinkedHashMap<>();
-        String line;
-        while (!(line = buf.readLine()).isEmpty()){
-            String[] header = line.split(": ", 2);
-            headers.put(header[0].toLowerCase(), header[1]);
-        }
-        String body = "";
-        String contentLength = headers.get("content-length");
-        if(contentLength!=null && !contentLength.isEmpty()){
-            int length = Integer.parseInt(contentLength);
-            char[] bodyChars = new char[length];
-            buf.read(bodyChars, 0, length);
-            body = new String(bodyChars);
-        }
-        return new HttpRequest(parts[0], parts[1], parts[2], headers, body);
     }
 
 }

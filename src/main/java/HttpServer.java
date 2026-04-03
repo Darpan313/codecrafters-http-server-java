@@ -1,3 +1,4 @@
+import java.io.EOFException;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -14,8 +15,7 @@ public class HttpServer {
     public void start() throws IOException {
         ServerSocket serverSocket = new ServerSocket(port);
         serverSocket.setReuseAddress(true);
-
-        while (true) {
+        while (true){
             Socket socket = serverSocket.accept();
             System.out.println("accepted new connection");
             new Thread(new ConnectionHandler(socket, router)).start();
@@ -34,11 +34,21 @@ public class HttpServer {
         @Override
         public void run() {
             try(Socket s = this.socket){
-                HttpRequest request = HttpRequest.parse(s.getInputStream());
-                Handler handler = router.resolve(request);
-                HttpResponse response = handler.handle(request);
-                response.writeTo(s.getOutputStream());
-            } catch (IOException e) {
+                var in = s.getInputStream();
+                var out = s.getOutputStream();
+                while (true) {
+                    HttpRequest request = HttpRequest.parse(in);
+                    Handler handler = router.resolve(request);
+                    HttpResponse response = handler.handle(request);
+                    response.writeTo(out);
+                    if(request.getHeader("connection").map(v -> v.contains("close")).orElse(false)){
+                        break;
+                    }
+                }
+            } catch (EOFException eof){
+                System.out.println("Request stream ended");
+            }
+            catch (IOException e) {
                 throw new RuntimeException(e);
             }
         }
