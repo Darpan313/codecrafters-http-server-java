@@ -25,10 +25,12 @@ public static void main(String[] args) {
         });
         router.getPrefix("/echo/", request -> {
             String str = request.getPath().substring("/echo/".length());
-            return HttpResponse.ok()
+            boolean supportsZip = request.getHeader("accept-encoding").map(v -> v.contains("gzip"))
+                    .orElse(false);
+            HttpResponse.Builder builder = HttpResponse.ok()
                     .header("Content-Type", "text/plain")
-                    .body(str)
-                    .build();
+                    .body(str);
+            return supportsZip ? builder.header("Content-Encoding", "gzip").build() : builder.build();
         });
         String dir = directory;
         router.getPrefix("/files/", request -> {
