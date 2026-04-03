@@ -44,6 +44,12 @@ public static void main(String[] args) {
                 return HttpResponse.notFound().build();
             }
         });
+        router.postPrefix("/files/", request -> {
+            String fileName = request.getPath().substring("/files/".length());
+            Path path = Paths.get(dir, fileName);
+            Files.writeString(path, request.getBody());
+            return HttpResponse.created().build();
+        });
         new HttpServer(4221, router).start();
     } catch (IOException e) {
         System.out.println("IOException: " + e.getMessage());

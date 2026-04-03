@@ -29,11 +29,14 @@ public class HttpResponse {
         out.flush();
     }
 
-    public static Builder ok(){
+    public static Builder ok() {
         return new Builder(200, "OK");
     }
-    public static Builder notFound(){
+    public static Builder notFound() {
         return new Builder(404, "Not Found");
+    }
+    public static Builder created() {
+        return new Builder(201, "Created");
     }
 
     public static class Builder{

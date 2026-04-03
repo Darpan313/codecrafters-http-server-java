@@ -3,7 +3,7 @@ import java.util.Map;
 
 public class Router {
     private Map<RouteKey, Handler> routes;
-    private Map<String, Handler> prefixRoutes = new LinkedHashMap<>();
+    private Map<RouteKey, Handler> prefixRoutes = new LinkedHashMap<>();
     private Handler fallback;
 
     public Router() {
@@ -17,7 +17,12 @@ public class Router {
     }
 
     public Router getPrefix(String prefix, Handler handler){
-        prefixRoutes.put(prefix, handler);
+        prefixRoutes.put(new RouteKey("GET", prefix), handler);
+        return this;
+    }
+
+    public Router postPrefix(String prefix, Handler handler){
+        prefixRoutes.put(new RouteKey("POST", prefix), handler);
         return this;
     }
 
@@ -32,8 +37,9 @@ public class Router {
             return routes.get(key);
         }
         else{
-            for(Map.Entry<String, Handler> entry:prefixRoutes.entrySet()){
-                if(request.getPath().startsWith(entry.getKey())){
+            for(Map.Entry<RouteKey, Handler> entry:prefixRoutes.entrySet()){
+                if(entry.getKey().method().equals(request.getMethod()) &&
+                        entry.getKey().path().equals(request.getPath())){
                     return entry.getValue();
                 }
             }

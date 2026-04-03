@@ -54,7 +54,15 @@ public class HttpRequest {
             String[] header = line.split(": ", 2);
             headers.put(header[0].toLowerCase(), header[1]);
         }
-        return new HttpRequest(parts[0], parts[1], parts[2], headers, "");
+        String body = "";
+        String contentLength = headers.get("content-length");
+        if(contentLength!=null && !contentLength.isEmpty()){
+            int length = Integer.parseInt(contentLength);
+            char[] bodyChars = new char[length];
+            buf.read(bodyChars, 0, length);
+            body = new String(bodyChars);
+        }
+        return new HttpRequest(parts[0], parts[1], parts[2], headers, body);
     }
 
 }
