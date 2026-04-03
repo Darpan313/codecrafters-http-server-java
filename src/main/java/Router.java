@@ -27,7 +27,18 @@ public class Router {
     }
 
     public Handler resolve(HttpRequest request){
-        return routes.getOrDefault(new RouteKey(request.getMethod(), request.getPath()), fallback);
+        RouteKey key = new RouteKey(request.getMethod(), request.getPath());
+        if(routes.containsKey(key)){
+            return routes.get(key);
+        }
+        else{
+            for(Map.Entry<String, Handler> entry:prefixRoutes.entrySet()){
+                if(request.getPath().startsWith(entry.getKey())){
+                    return entry.getValue();
+                }
+            }
+        }
+        return fallback;
     }
 
     record RouteKey(String method, String path) {}
