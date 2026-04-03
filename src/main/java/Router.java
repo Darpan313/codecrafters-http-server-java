@@ -39,7 +39,7 @@ public class Router {
         else{
             for(Map.Entry<RouteKey, Handler> entry:prefixRoutes.entrySet()){
                 if(entry.getKey().method().equals(request.getMethod()) &&
-                        entry.getKey().path().equals(request.getPath())){
+                        request.getPath().startsWith(entry.getKey().path())){
                     return entry.getValue();
                 }
             }
