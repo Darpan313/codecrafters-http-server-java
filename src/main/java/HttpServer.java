@@ -40,10 +40,11 @@ public class HttpServer {
                     HttpRequest request = HttpRequest.parse(in);
                     Handler handler = router.resolve(request);
                     HttpResponse response = handler.handle(request);
-                    response.writeTo(out);
                     if(request.getHeader("connection").map(v -> v.contains("close")).orElse(false)){
+                        response.withHeader("Connection", "close").writeTo(out);
                         break;
                     }
+                    response.writeTo(out);
                 }
             } catch (EOFException eof){
                 System.out.println("Request stream ended");

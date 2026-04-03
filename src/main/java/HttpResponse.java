@@ -29,6 +29,12 @@ public class HttpResponse {
         out.flush();
     }
 
+    public HttpResponse withHeader(String name, String value){
+        LinkedHashMap<String, String> updatedHeaders = new LinkedHashMap<>(headers);
+        updatedHeaders.put(name, value);
+        return new HttpResponse(statusCode, reasonPhrase, updatedHeaders, body);
+    }
+
     public static Builder ok() {
         return new Builder(200, "OK");
     }
