@@ -3,6 +3,7 @@ import java.util.Map;
 
 public class Router {
     private Map<RouteKey, Handler> routes;
+    private Map<String, Handler> prefixRoutes = new LinkedHashMap<>();
     private Handler fallback;
 
     public Router() {
@@ -12,6 +13,11 @@ public class Router {
 
     public Router get(String path, Handler handler){
         routes.put(new RouteKey("GET", path), handler);
+        return this;
+    }
+
+    public Router getPrefix(String prefix, Handler handler){
+        prefixRoutes.put(prefix, handler);
         return this;
     }
 
